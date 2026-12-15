@@ -15,10 +15,26 @@ export class Vector2 {
         this.x = magnitude * normalized.x;
         this.y = magnitude * normalized.y;
     }
-    static normalize(vector) {
+
+    add(vector) {
+        return new Vector2(this.x + vector.x, this.y + vector.y)
+    }
+    subtract(vector) {
+        return new Vector2(this.x - vector.x, this.y-vector.y);
+    }
+    multiply(amount) {
+        return new Vector2(this.x * amount, this.y * amount)
+    }
+
+
+    dot(vector) {
+        return this.x * vector.x + this.y * vector.y;
+    }
+    static normalized(vector) {
         let divideAmount = Math.sqrt(vector.x ** 2 + vector.y ** 2)
         return new Vector2(vector.x/divideAmount, vector.y/divideAmount)
     }
+    
     scaled(magnitude) {
         return new Vector2(this.x * magnitude, this.y * magnitude);
     }
@@ -34,4 +50,5 @@ export class Vector2 {
     static get ZERO() { // get ensures independentness?
         return new Vector2(0, 0);
     }
+
 }

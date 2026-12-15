@@ -4,33 +4,48 @@ const canvas = document.getElementById("cat-particle-simulation");
 const ctx = canvas.getContext("2d");
 
 const gravity = new Vector2(0, 1000);
+const restitution = 0.3;
+
 
 let particles = [];
 
 let width = canvas.width;
 let height = canvas.height;
 
+let isMouseDown = false;
+
+let mouseX = 0;
+let mouseY = 0;
+
+let selectedParticles = [];
+
 class Particle {
-    constructor(initialPos) {
+    constructor(initialPos, initialVelocity = Vector2.ZERO, mass=1, radius=20) {
         this.position = initialPos;
         this.oldPosition = this.position;
 
-        this.mass = 1;
-        this.radius = 20;
-        this.force = gravity;
-        this.velocity = Vector2.ZERO;
+        this.mass = mass;
+        this.radius = radius;
+        this.force = gravity.multiply(this.mass);
+        this.velocity = initialVelocity;
         this.acceleration = Vector2.ZERO;
+        this.selected = false;
     }
 
     update(delta) {
         this.acceleration = new Vector2(this.force.x/this.mass, this.force.y/this.mass);
         let previousPosition = new Vector2(this.position.x, this.position.y);
-        this.position.x += this.velocity.x * delta + this.acceleration.x * delta * delta;
-        this.position.y += this.velocity.y * delta + this.acceleration.y * delta * delta;
-        this.velocity.x += this.acceleration.x * delta;
-        this.velocity.y += this.acceleration.y * delta;
+        if (!this.selected) {
+            this.position.x += this.velocity.x * delta + this.acceleration.x * delta * delta;
+            this.position.y += this.velocity.y * delta + this.acceleration.y * delta * delta;
+            this.velocity.x += this.acceleration.x * delta;
+            this.velocity.y += this.acceleration.y * delta;
+        }
+
         this.oldPosition = previousPosition;
         this.checkCollisionWithWalls();
+        this.checkCollisionWithParticles();
+        this.checkMouse();
     }
 
     checkCollisionWithWalls() {
@@ -42,11 +57,65 @@ class Particle {
             this.velocity.y *= -1;
         } 
 
-        
-        if (this.position.x + this.radius >= width) this.position.x = width;
-        
-        if (this.position.x - this.radius < 0) this.position.x = 0;
+        if (this.position.x + this.radius >= width) {
+            this.position.x = width - this.radius;
+            this.velocity.x *= -1;
+        } else if (this.position.x - this.radius < 0) {
+            this.position.x = this.radius;
+            this.velocity.x *= -1;
+        }
+    }
 
+    checkCollisionWithParticles() {
+        particles.forEach((particle) => {
+            if (this != particle) {
+                let distance = this.position.distanceBetween(particle.position);
+                let requiredDistance = this.radius + particle.radius;
+
+                if (distance < requiredDistance) {
+                    let normal = Vector2.normalized(this.position.subtract(particle.position));
+                    let v1i = this.velocity.dot(normal);
+                    let v2i = particle.velocity.dot(normal);
+
+                    let impulse = ((1+restitution) * (v2i-v1i))/(1/this.mass + 1/particle.mass);
+
+                    // Now we find the resulting velocities
+                    let v1f = v1i + impulse/(this.mass);
+                    let v2f = v2i - impulse/(this.mass);
+                    this.velocity = this.velocity.add(normal.multiply(v1f - v1i));
+                    particle.velocity = particle.velocity.add(normal.multiply(v2f - v2i));
+
+                    // Ensure particles don't stick
+                    let correction = normal.multiply((requiredDistance-distance)/2);
+                    this.position = this.position.add(correction);
+                    particle.position = particle.position.subtract(correction);
+                }
+            }
+        })
+    }
+
+    checkMouse() {
+        // 1. check if mouse is down so balls can be dragged
+        if (isMouseDown) {
+            if (-this.radius < (mouseX - this.position.x)  && (mouseX - this.position.x) < this.radius && -this.radius < (mouseY - this.position.y) && (mouseY - this.position.y) < this.radius) {
+                if (selectedParticles.length === 0) {
+                    this.selected = true;
+                    selectedParticles.push(this);
+                }
+            } 
+        } else {
+            if (selectedParticles.includes(this)) {
+                this.selected = false;
+                this.velocity = Vector2.ZERO;
+                selectedParticles = [];
+            }
+           
+        }
+
+        if (this.selected) {
+            this.position.x = mouseX;
+            this.position.y = mouseY;
+        }
     }
 
     draw() {
@@ -59,12 +128,30 @@ class Particle {
 
 window.onload = ready();
 
+// MOUSE DETECTION
+
+window.addEventListener("mousedown", () => {
+    isMouseDown = true
+})
+
+window.addEventListener("mouseup", () => {
+    isMouseDown = false
+})
+
+window.addEventListener("mousemove", (event) => {
+    var rect = canvas.getBoundingClientRect();
+    mouseX = event.clientX - rect.left;
+    mouseY = event.clientY - rect.top;
+})
+
+
 // This is the physics process
 let previousTime = performance.now();
 
 function physicsProcess(now) {
     ctx.clearRect(0, 0, width, height);
-    const dt = (now - previousTime)/1000;
+    // we use minimum to not make the balls go crazy
+    const dt = Math.min((now - previousTime)/1000, 0.05);
     previousTime = now;
 
     for (var i = 0; i < particles.length; i++) {
@@ -78,6 +165,8 @@ function physicsProcess(now) {
 requestAnimationFrame(physicsProcess);
 
 function ready() {
-    particles.push(new Particle(new Vector2(width / 2, height/2)));
-    console.log("hi");
+    for (let i = 0; i < 50; ++i) {
+        particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100)));
+    }
+    particles.push(new Particle(new Vector2(width / 2 + 100, height/2), new Vector2(300, 10), 50, 100));
 }
