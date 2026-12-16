@@ -4,7 +4,7 @@ const canvas = document.getElementById("cat-particle-simulation");
 const ctx = canvas.getContext("2d");
 
 const gravity = new Vector2(0, 1000);
-const restitution = 0.3;
+const restitution = 0.2;
 
 
 let particles = [];
@@ -81,7 +81,7 @@ class Particle {
 
                     // Now we find the resulting velocities
                     let v1f = v1i + impulse/(this.mass);
-                    let v2f = v2i - impulse/(this.mass);
+                    let v2f = v2i - impulse/(particle.mass);
                     this.velocity = this.velocity.add(normal.multiply(v1f - v1i));
                     particle.velocity = particle.velocity.add(normal.multiply(v2f - v2i));
 
@@ -165,8 +165,12 @@ function physicsProcess(now) {
 requestAnimationFrame(physicsProcess);
 
 function ready() {
-    for (let i = 0; i < 50; ++i) {
-        particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100)));
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    width = canvas.width;
+    height = canvas.height;
+    for (let i = 0; i < 300; ++i) {
+        particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100),  1,  Math.random() * 20));
     }
-    particles.push(new Particle(new Vector2(width / 2 + 100, height/2), new Vector2(300, 10), 50, 100));
+    particles.push(new Particle(new Vector2(width / 2, height/2), new Vector2(200, -10), 50, 100));
 }
