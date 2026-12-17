@@ -4,7 +4,9 @@ const canvas = document.getElementById("cat-particle-simulation");
 const ctx = canvas.getContext("2d");
 
 const gravity = new Vector2(0, 1000);
-const restitution = 0.2;
+const airResistanceConstantX = 2;
+const airResistanceConstantY = 0.5;
+const restitution = 0.4;
 
 
 let particles = [];
@@ -16,6 +18,20 @@ let isMouseDown = false;
 
 let mouseX = 0;
 let mouseY = 0;
+
+let previousMouseX = mouseX;
+let previousMouseY = mouseY;
+
+let mouseSpeedX = 0;
+let mouseSpeedY = 0;
+
+let mouseFlingScaling = 0.4;
+
+let previousMouseMoveTime = performance.now();
+
+let velocityList = [];
+let countingVelocity = false;
+const maxVelocityReadings = 5;
 
 let selectedParticles = [];
 
@@ -33,6 +49,7 @@ class Particle {
     }
 
     update(delta) {
+        this.force = gravity.multiply(this.mass).add(new Vector2(-this.velocity.x * airResistanceConstantX * this.mass, -this.velocity.y * airResistanceConstantY * this.mass));
         this.acceleration = new Vector2(this.force.x/this.mass, this.force.y/this.mass);
         let previousPosition = new Vector2(this.position.x, this.position.y);
         if (!this.selected) {
@@ -43,9 +60,10 @@ class Particle {
         }
 
         this.oldPosition = previousPosition;
-        this.checkCollisionWithWalls();
+        
         this.checkCollisionWithParticles();
         this.checkMouse();
+        this.checkCollisionWithWalls();
     }
 
     checkCollisionWithWalls() {
@@ -101,13 +119,28 @@ class Particle {
                 if (selectedParticles.length === 0) {
                     this.selected = true;
                     selectedParticles.push(this);
+                    countingVelocity = true;
                 }
             } 
+            
         } else {
             if (selectedParticles.includes(this)) {
                 this.selected = false;
-                this.velocity = Vector2.ZERO;
+                let totalVelocityX = 0;
+                let totalVelocityY = 0;
+                velocityList.forEach((vel) => {
+                    totalVelocityX += vel.x;
+                    totalVelocityY += vel.y;
+                })
+                if(velocityList.length > 0) {
+                    this.velocity = new Vector2(totalVelocityX/velocityList.length, totalVelocityY/velocityList.length);
+                } else {
+                    this.velocity = Vector2.ZERO;
+                }
+               
                 selectedParticles = [];
+                velocityList = [];
+                countingVelocity = false;
             }
            
         }
@@ -138,10 +171,32 @@ window.addEventListener("mouseup", () => {
     isMouseDown = false
 })
 
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    width = canvas.width;
+    height = canvas.height;
+})
+
 window.addEventListener("mousemove", (event) => {
     var rect = canvas.getBoundingClientRect();
+    previousMouseX = mouseX;
+    previousMouseY = mouseY;
     mouseX = event.clientX - rect.left;
     mouseY = event.clientY - rect.top;
+    let currentTime = performance.now();
+    mouseSpeedX = (mouseX-previousMouseX)/((currentTime-previousMouseMoveTime)/1000);
+    mouseSpeedY = (mouseY-previousMouseY)/((currentTime-previousMouseMoveTime)/1000);
+    previousMouseMoveTime = currentTime;
+
+    if (countingVelocity === true) {
+        velocityList.push(new Vector2(mouseSpeedX, mouseSpeedY));
+        if (velocityList.length > maxVelocityReadings) {
+            velocityList.shift();
+        }
+    }
+
+    console.log(mouseSpeedX, mouseSpeedY);
 })
 
 
@@ -172,5 +227,5 @@ function ready() {
     for (let i = 0; i < 300; ++i) {
         particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100),  1,  Math.random() * 20));
     }
-    particles.push(new Particle(new Vector2(width / 2, height/2), new Vector2(200, -10), 50, 100));
+    particles.push(new Particle(new Vector2(width / 2, height/2), new Vector2(200, -10), 100, 100));
 }
