@@ -10,10 +10,16 @@
     gap: 10px;
 }
 
-#links h1 {
-    font-family: ComicNeueBold;
+#avatar { 
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
 }
 
 #links_links a {
     font-family: FiraSans;
+}
+
+#faq {
+    text-align: center;
+    width: clamp(0px, 70vw, 800px);
 }

@@ -2,6 +2,10 @@ body {
     margin: 0;
 }
 
+* {
+    font-family: FiraSans;
+}
+
 .content {
     padding: 100px 0;
     width: 100%;
@@ -20,6 +24,7 @@ body {
     padding: 20px 30px;
     width: 100%;
     background-color: white;
+    box-sizing: border-box;
 }
 
 .header button {
@@ -53,7 +58,6 @@ body {
     padding: 30px;
     height: 50vh;
     max-width: 80%;
-    width: fit-content;
     justify-items: center;
     align-items: center;
     gap: 50px;
@@ -61,17 +65,13 @@ body {
 
 .section img {
     display: block;
-    object-fit:contain;
+    object-fit:cover;
     max-width: 50%;
     max-height: 100%;
 }
 
 .section .text {
     max-width: 50%;
-}
-
-.section .text h1 {
-    font-family: ComicNeueBold;
 }
 
 .section .text p {
@@ -81,16 +81,53 @@ body {
 @media (width < 700px) {
     .section {
         flex-direction: column;
-        height: auto;
+        height: fit-content;
     }
     .section .text {
         max-width: 80%;
     }
     .section img {
-        max-width: 80%;
+        width: 60vw;
+        height: 60vw;
+        max-width: none;
+        max-height: none;
     }
 }
 
-#avatar {
-    border-radius: 50%;
+
+
+h1 {
+    font-family: ComicNeueBold;
+}
+
+details {
+    padding-bottom: 30px;
+}
+
+summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.5em;
+    font-family: ComicNeueBold;
+    cursor: pointer;
+}
+
+/* Hides default triangle in Safari */
+summary::-webkit-details-marker {
+    display: none;
+}
+
+summary::after {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: url('../assets/avatar.jpeg') no-repeat center;
+    background-size: contain;
+    transition: transform 0.2s;
+}
+
+details[open] > summary::after {
+    transform: rotate(90deg);
 }
