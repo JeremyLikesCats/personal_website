@@ -57,14 +57,13 @@ class Particle {
         this.force = gravity.multiply(this.mass).add(new Vector2(-this.velocity.x * airResistanceConstantX * this.mass, -this.velocity.y * airResistanceConstantY * this.mass));
         this.acceleration = new Vector2(this.force.x/this.mass, this.force.y/this.mass);
         let previousPosition = new Vector2(this.position.x, this.position.y);
-        this.position.x += this.velocity.x * delta + this.acceleration.x * delta * delta;
-        this.position.y += this.velocity.y * delta + this.acceleration.y * delta * delta;
+        this.position.x += this.velocity.x * delta + 0.5 * this.acceleration.x * delta * delta;
+        this.position.y += this.velocity.y * delta + 0.5 * this.acceleration.y * delta * delta;
         this.velocity.x += this.acceleration.x * delta;
         this.velocity.y += this.acceleration.y * delta;
 
         this.oldPosition = previousPosition;
         
-        this.checkCollisionWithParticles();
         this.checkMouse();
         this.checkCollisionWithWalls();
     }
@@ -72,46 +71,24 @@ class Particle {
     checkCollisionWithWalls() {
         if (this.position.y + this.radius >= height) {
             this.position.y = height - this.radius;
-            this.velocity.y *= -1;
+            this.velocity.y *= -1 * restitution;
         } else if (this.position.y - this.radius < 0) {
             this.position.y = this.radius;
-            this.velocity.y *= -1;
+            this.velocity.y *= -1 * restitution;
         } 
 
         if (this.position.x + this.radius >= width) {
             this.position.x = width - this.radius;
-            this.velocity.x *= -1;
+            this.velocity.x *= -1 * restitution;
         } else if (this.position.x - this.radius < 0) {
             this.position.x = this.radius;
-            this.velocity.x *= -1;
+            this.velocity.x *= -1 * restitution;
         }
     }
 
     checkCollisionWithParticles() {
         particles.forEach((particle) => {
-            if (this != particle) {
-                let distance = this.position.distanceBetween(particle.position);
-                let requiredDistance = this.radius + particle.radius;
 
-                if (distance < requiredDistance) {
-                    let normal = Vector2.normalized(this.position.subtract(particle.position));
-                    let v1i = this.velocity.dot(normal);
-                    let v2i = particle.velocity.dot(normal);
-
-                    let impulse = ((1+restitution) * (v2i-v1i))/(1/this.mass + 1/particle.mass);
-
-                    // Now we find the resulting velocities
-                    let v1f = v1i + impulse/(this.mass);
-                    let v2f = v2i - impulse/(particle.mass);
-                    this.velocity = this.velocity.add(normal.multiply(v1f - v1i));
-                    particle.velocity = particle.velocity.add(normal.multiply(v2f - v2i));
-
-                    // Ensure particles don't stick
-                    let correction = normal.multiply((requiredDistance-distance)/2);
-                    this.position = this.position.add(correction);
-                    particle.position = particle.position.subtract(correction);
-                }
-            }
         })
     }
 
@@ -218,6 +195,36 @@ window.addEventListener("pointermove", (event) => {
     console.log(mouseSpeedX, mouseSpeedY);
 })
 
+function resolveParticleCollisions() {
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i+1; j < particles.length; j++) {
+            let p1 = particles[i];
+            let p2 = particles[j];
+            let distance = p1.position.distanceBetween(p2.position);
+            let requiredDistance = p1.radius + p2.radius;
+
+            if (distance < requiredDistance) {
+                let normal = Vector2.normalized(p1.position.subtract(p2.position));
+                let v1i = p1.velocity.dot(normal);
+                let v2i = p2.velocity.dot(normal);
+
+                let impulse = ((1+restitution) * (v2i-v1i))/(1/p1.mass + 1/p2.mass);
+
+                // Now we find the resulting velocities
+                let v1f = v1i + impulse/(p1.mass);
+                let v2f = v2i - impulse/(p2.mass);
+                p1.velocity = p1.velocity.add(normal.multiply(v1f - v1i));
+                p2.velocity = p2.velocity.add(normal.multiply(v2f - v2i));
+
+                // Ensure particles don't stick
+                let correction = normal.multiply((requiredDistance-distance)/2);
+                p1.position = p1.position.add(correction);
+                p2.position = p2.position.subtract(correction);
+            }
+        }
+    }
+}
+
 
 // This is the physics process
 let previousTime = performance.now();
@@ -228,11 +235,21 @@ function physicsProcess(now) {
     const dt = Math.min((now - previousTime)/1000, 0.05);
     previousTime = now;
 
-    for (var i = 0; i < particles.length; i++) {
-        particles[i].draw();
-        particles[i].update(dt);
-    }
+    // Substepping for a smoother animation
+    const substeps = 10;
+    const subdt = dt / substeps;
 
+    for (let substep = 0; substep < substeps; substep++) {
+        for (let i = 0; i < particles.length; i++) {
+            particles[i].update(subdt);
+        }
+        resolveParticleCollisions();
+    }
+    for (let i = 0; i < particles.length; i++) {
+        particles[i].draw();
+    }
+    
+    
     requestAnimationFrame(physicsProcess);
 }
 

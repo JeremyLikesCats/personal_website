@@ -24,11 +24,10 @@ body {
     text-decoration: underline;
     transform: scale(1.2);
     color: orange;
-   
 }
 
 .header button span {
-    font-size: 30px;
+    font-size: clamp(20px, 6vw,30px);
     font-family: 'Comic Sans MS';
     font-weight: bold;
     text-decoration-skip-ink: none;
@@ -42,5 +41,4 @@ body {
 .section {
     display: grid;
     grid-template-columns: 1fr 1fr;
-
 }
