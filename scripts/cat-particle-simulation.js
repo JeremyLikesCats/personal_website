@@ -35,6 +35,10 @@ const maxVelocityReadings = 5;
 
 let selectedParticles = [];
 
+var cat1Img = document.createElement('img');
+var cat2Img = document.createElement('img');
+
+
 class Particle {
     constructor(initialPos, initialVelocity = Vector2.ZERO, mass=1, radius=20) {
         this.position = initialPos;
@@ -46,18 +50,17 @@ class Particle {
         this.velocity = initialVelocity;
         this.acceleration = Vector2.ZERO;
         this.selected = false;
+
     }
 
     update(delta) {
         this.force = gravity.multiply(this.mass).add(new Vector2(-this.velocity.x * airResistanceConstantX * this.mass, -this.velocity.y * airResistanceConstantY * this.mass));
         this.acceleration = new Vector2(this.force.x/this.mass, this.force.y/this.mass);
         let previousPosition = new Vector2(this.position.x, this.position.y);
-        if (!this.selected) {
-            this.position.x += this.velocity.x * delta + this.acceleration.x * delta * delta;
-            this.position.y += this.velocity.y * delta + this.acceleration.y * delta * delta;
-            this.velocity.x += this.acceleration.x * delta;
-            this.velocity.y += this.acceleration.y * delta;
-        }
+        this.position.x += this.velocity.x * delta + this.acceleration.x * delta * delta;
+        this.position.y += this.velocity.y * delta + this.acceleration.y * delta * delta;
+        this.velocity.x += this.acceleration.x * delta;
+        this.velocity.y += this.acceleration.y * delta;
 
         this.oldPosition = previousPosition;
         
@@ -152,10 +155,13 @@ class Particle {
     }
 
     draw() {
+        ctx.save();
         ctx.beginPath();
         ctx.arc(this.position.x, this.position.y, this.radius, 0, 2 * Math.PI);
-        ctx.fillStyle = "red";
-        ctx.fill();
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(cat1Img, this.position.x - this.radius, this.position.y - this.radius, this.radius * 2, this.radius * 2);
+        ctx.restore();
     }
 }
 
@@ -224,8 +230,11 @@ function ready() {
     canvas.height = window.innerHeight;
     width = canvas.width;
     height = canvas.height;
-    for (let i = 0; i < 300; ++i) {
-        particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100),  1,  Math.random() * 20));
+    for (let i = 0; i < 100; ++i) {
+        particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100),  1,  20));
     }
     particles.push(new Particle(new Vector2(width / 2, height/2), new Vector2(200, -10), 100, 100));
+
+    cat1Img.src = "assets/Cat1.png";
+    cat2Img.src = "assets/Cat2.png";
 }

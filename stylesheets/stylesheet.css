@@ -5,10 +5,14 @@ body {
 .header {
     position: fixed;
     top: 0;
+    display: flex;
+    gap: 40px;
+    margin-left: 20px;
 }
 
 .hero {
     position: relative;
+    pointer-events: none;
 }
 
 .hero h1 {
@@ -18,5 +22,29 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
 
-    font-family: JetBrainsMono;
+    font-family: 'Comic Sans MS';
+}
+
+.header button {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-decoration-skip-ink: none;
+    transition: transform 0.1s ease-out;
+}
+
+.header button:hover {
+    text-decoration: underline;
+    transform: scale(1.2);
+    color: orange;
+}
+
+.header button h1 {
+    font-size: 30px;
+    font-family: 'Comic Sans MS';
+}
+
+.header h1.selected {
+    color: orange;
 }
