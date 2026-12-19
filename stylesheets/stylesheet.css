@@ -46,6 +46,7 @@ body {
     font-family: ComicNeueBold;
     font-weight: bold;
     text-decoration-skip-ink: none;
+
 }
 
 .header span.selected {
@@ -104,6 +105,10 @@ details {
     padding-bottom: 30px;
 }
 
+details p {
+    padding: 0 10%;
+}
+
 summary {
     display: flex;
     justify-content: space-between;
@@ -121,9 +126,9 @@ summary::-webkit-details-marker {
 summary::after {
     content: '';
     display: inline-block;
-    width: 18px;
-    height: 18px;
-    background: url('../assets/avatar.jpeg') no-repeat center;
+    width: 32px;
+    height: 32px;
+    background: url('../assets/CatArrow.png') no-repeat center;
     background-size: contain;
     transition: transform 0.2s;
 }
