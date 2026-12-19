@@ -169,12 +169,19 @@ window.onload = ready();
 
 // MOUSE DETECTION
 
-window.addEventListener("mousedown", () => {
-    isMouseDown = true
+window.addEventListener("pointerdown", (event) => {
+    isMouseDown = true;
+    var rect = canvas.getBoundingClientRect();
+    previousMouseX = mouseX;
+    previousMouseY = mouseY;
+    mouseX = event.clientX - rect.left;
+    mouseY = event.clientY - rect.top;
+    previousMouseMoveTime = performance.now();
+    velocityList = [];
 })
 
-window.addEventListener("mouseup", () => {
-    isMouseDown = false
+window.addEventListener("pointerup", () => {
+    isMouseDown = false;
 })
 
 window.addEventListener("resize", () => {
@@ -184,15 +191,21 @@ window.addEventListener("resize", () => {
     height = canvas.height;
 })
 
-window.addEventListener("mousemove", (event) => {
+window.addEventListener("pointermove", (event) => {
     var rect = canvas.getBoundingClientRect();
     previousMouseX = mouseX;
     previousMouseY = mouseY;
     mouseX = event.clientX - rect.left;
     mouseY = event.clientY - rect.top;
     let currentTime = performance.now();
-    mouseSpeedX = (mouseX-previousMouseX)/((currentTime-previousMouseMoveTime)/1000);
-    mouseSpeedY = (mouseY-previousMouseY)/((currentTime-previousMouseMoveTime)/1000);
+    if (currentTime-previousMouseMoveTime !== 0) {
+        mouseSpeedX = (mouseX-previousMouseX)/((currentTime-previousMouseMoveTime)/1000);
+        mouseSpeedY = (mouseY-previousMouseY)/((currentTime-previousMouseMoveTime)/1000);
+    } else {
+        mouseSpeedX = 0;
+        mouseSpeedY = 0;
+    }
+
     previousMouseMoveTime = currentTime;
 
     if (countingVelocity === true) {
