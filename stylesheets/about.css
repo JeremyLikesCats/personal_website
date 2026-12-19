@@ -1,0 +1,19 @@
+#links {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+#links_links {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+#links h1 {
+    font-family: ComicNeueBold;
+}
+
+#links_links a {
+    font-family: FiraSans;
+}

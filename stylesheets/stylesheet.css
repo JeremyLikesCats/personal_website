@@ -2,6 +2,14 @@ body {
     margin: 0;
 }
 
+.content {
+    padding: 100px 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
 
 /* HEADER */
 .header {
@@ -9,7 +17,9 @@ body {
     top: 0;
     display: flex;
     gap: 40px;
-    margin: 20px 30px;
+    padding: 20px 30px;
+    width: 100%;
+    background-color: white;
 }
 
 .header button {
@@ -28,7 +38,7 @@ body {
 
 .header button span {
     font-size: clamp(20px, 6vw,30px);
-    font-family: 'Comic Sans MS';
+    font-family: ComicNeueBold;
     font-weight: bold;
     text-decoration-skip-ink: none;
 }
@@ -39,6 +49,48 @@ body {
 
 /* SECTIONS */
 .section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    padding: 30px;
+    height: 50vh;
+    max-width: 80%;
+    width: fit-content;
+    justify-items: center;
+    align-items: center;
+    gap: 50px;
+}
+
+.section img {
+    display: block;
+    object-fit:contain;
+    max-width: 50%;
+    max-height: 100%;
+}
+
+.section .text {
+    max-width: 50%;
+}
+
+.section .text h1 {
+    font-family: ComicNeueBold;
+}
+
+.section .text p {
+    font-family: FiraSans;
+}
+
+@media (width < 700px) {
+    .section {
+        flex-direction: column;
+        height: auto;
+    }
+    .section .text {
+        max-width: 80%;
+    }
+    .section img {
+        max-width: 80%;
+    }
+}
+
+#avatar {
+    border-radius: 50%;
 }

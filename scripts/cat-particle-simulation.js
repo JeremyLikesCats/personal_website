@@ -65,7 +65,6 @@ class Particle {
         this.oldPosition = previousPosition;
         
         this.checkMouse();
-        this.checkCollisionWithWalls();
     }
 
     checkCollisionWithWalls() {
@@ -236,14 +235,21 @@ function physicsProcess(now) {
     previousTime = now;
 
     // Substepping for a smoother animation
-    const substeps = 10;
+    const substeps = 8;
     const subdt = dt / substeps;
 
     for (let substep = 0; substep < substeps; substep++) {
         for (let i = 0; i < particles.length; i++) {
             particles[i].update(subdt);
         }
-        resolveParticleCollisions();
+
+        // Repeat twice to stop heavy ball jittering
+        for (let iter = 0; iter < 2; iter++) {
+            resolveParticleCollisions();
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].checkCollisionWithWalls();
+            }
+        }
     }
     for (let i = 0; i < particles.length; i++) {
         particles[i].draw();
@@ -260,7 +266,13 @@ function ready() {
     canvas.height = window.innerHeight;
     width = canvas.width;
     height = canvas.height;
-    for (let i = 0; i < 100; ++i) {
+    let numOfParticles = 0;
+    if (window.innerWidth > 600) {
+        numOfParticles = 150;
+    } else {
+        numOfParticles = 50;
+    }
+    for (let i = 0; i < numOfParticles; ++i) {
         particles.push(new Particle(new Vector2(Math.random() * width, Math.random() * height), new Vector2(Math.random() * 100, Math.random() * 100),  1,  20));
     }
     particles.push(new Particle(new Vector2(width / 2, height/2), new Vector2(200, -10), 100, 100));

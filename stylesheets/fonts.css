@@ -2,3 +2,18 @@
   font-family: JetBrainsMono;
   src: url(../fonts/JetBrainsMono-VariableFont_wght.ttf); 
 }
+
+@font-face {
+  font-family: ComicNeue;
+  src: url(../fonts/ComicNeue-Regular.ttf);
+}
+
+@font-face {
+  font-family: ComicNeueBold;
+  src: url(../fonts/ComicNeue-Bold.ttf);
+}
+
+@font-face {
+  font-family: FiraSans;
+  src: url(../fonts/FiraSans-Regular.ttf);
+}
